@@ -16,7 +16,7 @@
       "file": "SKILL.md",
       "bytes": 9970,
       "plan_hash": "a37cafb95ab30963fa52b9d23f7a8fef1dabf36d07f37cd6a3d2ba6391e6fa50",
-      "inscription_id": "83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f180",
+      "inscription_id": "83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f1800da0323c8",
       "chunks": 12,
       "worst_case_drops": 56256,
       "first_tx": "861A6906DC8ADACB9FE9B5CBAF79EB08FEDF66DB769D7E76A65C43181041B6EA",
@@ -40,5 +40,11 @@
     "method": "wallet balance delta on validated ledger (55.000000 -> 54.642073 XAH) minus the probe's 3684 drops; no other spends from this wallet on xahau-mainnet",
     "combined_worst_case_drops": 471862,
     "wallet_balance_after_xah": 54.642073
-  }
+  },
+  "corrections": [
+    {
+      "date": "2026-12-21",
+      "note": "SKILL.md manifest_sha256 was truncated at 55 hex chars in the original record; corrected to the full value read from the on-ledger chunk-0 manifest during the Genesis card build. No other field changed."
+    }
+  ]
 }
