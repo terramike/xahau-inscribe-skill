@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""inscribe-run — the executor for xahau-inscribe (forked from
+xrpl-inscribe 0.2.2-simple; same plan/approve/run discipline).
+
+Subcommands:
+  wallet-create [--network N]  generate a per-network inscription wallet
+                               (seed shown ONCE)
+  status                       lock state, policy signature state,
+                               wallets, xahau-mainnet probe state
+  policy-keygen [--key-id ID]  install a policy PUBLIC key in this home;
+                               the private key is shown ONCE and never
+                               stored here (Mike keeps it; see SECURITY.md)
+  policy-propose [caps...]     write a pending policy proposal — the agent
+                               may propose, only Mike's signature installs
+  policy-install --signature S verify + install the pending proposal
+  live                         propose a signed go-live (lock -> mainnet)
+  live --signature S           install a signed go-live authorization
+  read-only                    relock to testnet instantly (safe direction)
+  probe-plan                   build the xahau-mainnet fee-probe plan
+                               (inscribe-probe/1) and print its hash —
+                               spends nothing; approve the hash like
+                               any plan, then probe-run it
+  probe-run <hash>             execute an approved probe plan: ONE
+                               max-size memo tx on xahau-mainnet; the
+                               fee actually charged becomes the
+                               mainnet fee schedule (probe-mainnet.json)
+  run <hash>                   execute an approved plan (resumes by scan)
+  resume <hash>                same as run — resume IS the normal path
+"""
+import argparse, json, sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+import inscribe_core as core
+
+def cmd_wallet_create(args):
+    try:
+        w = core.create_wallet(args.network)
+    except core.Halt as e:
+        print(f"REFUSED: {e}"); return 1
+    print(f"wallet created for {args.network}: {w.classic_address}")
+    print(f"stored at {core.wallet_path(args.network)} (mode 0600)")
+    print("\n*** BACKUP — shown ONCE, never again, never logged ***")
+    print(f"seed: {w.seed}")
+    print("Write it down in your own vault if you want a backup. "
+          "This wallet is for inscription funds only.")
+    return 0
+
+def cmd_status(_args):
+    print(f"state home:   {core.home()}  (test mode: {core.test_mode()})")
+    key = None
+    try:
+        key = core.load_policy_key()
+    except core.Halt as e:
+        print(f"policy key:   REFUSED — {e}")
+    if key:
+        print(f"policy key:   {key['key_id']} (public key installed; "
+              f"private key is human-held)")
+    else:
+        print("policy key:   (none installed — unsigned/legacy policy mode; "
+              "mainnet cannot be authorized)")
+    try:
+        policy, pinfo = core.effective_policy()
+        state = "SIGNED" if pinfo.get("signed") else \
+                ("unsigned, caps clamped to defaults" if pinfo.get("clamped")
+                 else "unsigned (legacy)")
+        print(f"network lock: {policy['network_lock']}   policy: {state}")
+        print(f"policy:       max_file_bytes={policy['max_file_bytes']} "
+              f"fee_cap_drops={policy['fee_cap_drops']} "
+              f"plan_total_cap={policy['plan_total_cap']}")
+    except core.Halt as e:
+        print(f"policy:       REFUSED — {e}")
+    for net in core.NETWORKS:
+        try:
+            print(f"wallet[{net}]: {core.wallet_address(net)}")
+        except core.Halt:
+            print(f"wallet[{net}]: (none)")
+    rec = core.load_probe_record()
+    if rec:
+        d = rec.get("derived", {})
+        print(f"probe:        xahau-mainnet probed at {rec.get('probed_at')} "
+              f"— charged {rec.get('fee_charged_drops')} drops for a "
+              f"{rec.get('memo_bytes')}-byte memo (tx "
+              f"{str(rec.get('tx_hash'))[:16]}…); derived schedule: "
+              f"ceil({d.get('intercept')} + {d.get('per_byte')} x bytes); "
+              f"planner_ready={rec.get('planner_ready')}")
+    else:
+        print("probe:        xahau-mainnet NOT probed — mainnet planning "
+              "and execution refuse until the probe runs (probe-plan)")
+    return 0
+
+def cmd_policy_keygen(args):
+    key_id = args.key_id or ("test-key" if core.test_mode() else "mike-policy-1")
+    if core.test_mode() and not key_id.startswith("test-"):
+        key_id = "test-" + key_id
+    try:
+        rec, priv_hex = core.generate_policy_key(key_id)
+    except core.Halt as e:
+        print(f"REFUSED: {e}"); return 1
+    print(f"policy public key installed: {rec['key_id']}")
+    print(f"public key: {rec['public_key_hex']}")
+    print("\n*** POLICY PRIVATE KEY — shown ONCE, never stored on this machine ***")
+    print(f"private key (hex): {priv_hex}")
+    print("Keep it in YOUR password manager / on paper. Whoever holds it "
+          "can authorize policy changes and go-live; the agent cannot.")
+    return 0
+
+def _propose(args, lock=None):
+    try:
+        current, _info = core.effective_policy()
+    except core.Halt as e:
+        # A proposal is inert until Mike signs it, so basing one on the
+        # built-in defaults is safe — and it is the recovery path when
+        # the on-disk policy was tampered with (invalid signature).
+        print(f"note: current policy refused ({e}) — basing the proposal "
+              f"on the built-in defaults instead")
+        current = json.loads(json.dumps(core.DEFAULT_POLICY))
+    new = json.loads(json.dumps(current))
+    if lock:
+        new["network_lock"] = lock
+    if getattr(args, "max_file_bytes", None) is not None:
+        new["max_file_bytes"] = args.max_file_bytes
+    if getattr(args, "fee_cap_xahau", None) is not None:
+        new["fee_cap_drops"]["xahau"] = args.fee_cap_xahau
+    if getattr(args, "plan_total_xah", None) is not None:
+        new["plan_total_cap"]["XAH"] = args.plan_total_xah
+    if getattr(args, "lock", None):
+        new["network_lock"] = args.lock
+    try:
+        pp, h = core.propose_policy(new)
+    except core.Halt as e:
+        print(f"REFUSED: {e}"); return 1
+    print(f"proposal written: {pp}")
+    print(f"proposal policy (canonical) hash: {h}")
+    print("This proposal has NO effect until Mike signs it. Signing:")
+    print("  python3 tools/policy_sign.py --key-file <mike-key.json> "
+          "--payload " + pp)
+    print("then install with:")
+    print("  inscribe-run policy-install --signature <sig-hex>")
+    print("\nproposal contents:")
+    print(json.dumps(new, indent=2, sort_keys=True))
+    return 0
+
+def cmd_policy_propose(args):
+    return _propose(args)
+
+def cmd_policy_install(args):
+    try:
+        new = core.install_proposal(args.signature)
+    except core.Halt as e:
+        print(f"INSTALL REFUSED: {e}"); return 1
+    print(f"policy installed (signed). network lock: {new['network_lock']}")
+    return 0
+
+def cmd_live(args):
+    if args.signature:
+        return cmd_policy_install(args)
+    try:
+        current, _info = core.effective_policy()
+    except core.Halt:
+        current = json.loads(json.dumps(core.DEFAULT_POLICY))
+    if current["network_lock"] == "mainnet":
+        print("network lock is already 'mainnet'.")
+        return 0
+    if core.load_policy_key() is None:
+        print("REFUSED: no policy key is installed in this home. Go-live "
+              "requires a signed authorization from Mike's human-held "
+              "policy key (H-03). Run the policy-key ceremony first "
+              "(policy-keygen), then retry.")
+        return 1
+    print("GOING LIVE changes exactly this:")
+    print("  - mainnet networks become usable (per-plan approval STILL "
+          "gates every inscription; caps STILL apply)")
+    print("  - the dedicated mainnet wallets will spend REAL funds on "
+          "approved mainnet plans")
+    print("Nothing else changes. The change takes effect only when Mike "
+          "signs the proposal with his policy key.")
+    return _propose(args, lock="mainnet")
+
+def cmd_read_only(_args):
+    try:
+        core.relock()
+    except core.Halt as e:
+        print(f"REFUSED: {e}"); return 1
+    print("network lock: testnet (relocked).")
+    return 0
+
+def cmd_probe_plan(_args):
+    try:
+        policy, pinfo = core.effective_policy()
+        if pinfo.get("clamped"):
+            print("note: unsigned policy under an installed policy key — "
+                  "caps clamped to built-in defaults")
+        try:
+            c = core.client_for(core.PROBE_NETWORK)
+            created_seq = core.server_info(c)["validated_ledger"]["seq"]
+        except Exception as e:
+            print(f"PROBE PLAN REFUSED: could not read the current ledger "
+                  f"sequence from {core.PROBE_NETWORK} ({e}) — probe "
+                  f"plans must record created_ledger_seq")
+            return 1
+        env = core.build_probe_plan(policy, created_ledger_seq=created_seq)
+    except core.Halt as e:
+        print(f"PROBE PLAN REFUSED: {e}")
+        return 1
+    plan = env["plan"]
+    print(json.dumps(plan, indent=2))
+    print(f"\nThe probe spends REAL XAH on xahau-mainnet: one AccountSet "
+          f"carrying a {plan['memo_bytes']}-byte memo, first bid "
+          f"{plan['fee_start_drops']} drops, escalating to at most the "
+          f"approved ceiling {plan['fee_ceiling_drops']} drops. Only the "
+          f"fee actually charged is spent.")
+    print(f"\nPROBE PLAN HASH: {env['plan_hash']}")
+    print("Nothing was submitted. Approval is the human's word in chat; "
+          "record it with:")
+    print(f"  inscribe-approve {env['plan_hash']}")
+    print("then execute with:")
+    print(f"  inscribe-run probe-run {env['plan_hash']}")
+    return 0
+
+def cmd_probe_run(args):
+    try:
+        rec = core.execute_probe(args.plan_hash)
+    except core.Halt as e:
+        print(f"PROBE HALTED: {e}")
+        return 1
+    print(json.dumps(rec, indent=2))
+    print(f"\nprobe recorded: {rec['fee_charged_drops']} drops charged "
+          f"for a {rec['memo_bytes']}-byte memo on xahau-mainnet; "
+          f"derived per-byte: {rec['derived']['per_byte']} drops")
+    print(rec["planner_note"])
+    return 0
+
+def cmd_run(args):
+    try:
+        result = core.execute_plan(args.plan_hash, max_batches=args.max_batches, batch_size=getattr(args, 'batch_size', None))
+    except core.Halt as e:
+        print(f"RUN HALTED: {e}")
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] in ("complete", "already_complete") else 3
+
+def main():
+    ap = argparse.ArgumentParser(prog="inscribe-run")
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("wallet-create"); p.set_defaults(fn=cmd_wallet_create)
+    p.add_argument("--network", default="xahau-testnet", choices=list(core.NETWORKS))
+    p = sub.add_parser("status"); p.set_defaults(fn=cmd_status)
+    p = sub.add_parser("policy-keygen"); p.set_defaults(fn=cmd_policy_keygen)
+    p.add_argument("--key-id", default=None)
+    p = sub.add_parser("policy-propose"); p.set_defaults(fn=cmd_policy_propose)
+    p.add_argument("--max-file-bytes", type=int, default=None)
+    p.add_argument("--fee-cap-xahau", type=int, default=None)
+    p.add_argument("--plan-total-xah", default=None)
+    p.add_argument("--lock", choices=["testnet", "mainnet"], default=None)
+    p = sub.add_parser("policy-install"); p.set_defaults(fn=cmd_policy_install)
+    p.add_argument("--signature", required=True)
+    p = sub.add_parser("live"); p.set_defaults(fn=cmd_live)
+    p.add_argument("--signature", default=None)
+    p = sub.add_parser("read-only"); p.set_defaults(fn=cmd_read_only)
+    p = sub.add_parser("probe-plan"); p.set_defaults(fn=cmd_probe_plan)
+    p = sub.add_parser("probe-run"); p.set_defaults(fn=cmd_probe_run)
+    p.add_argument("plan_hash")
+    for name in ("run", "resume"):
+        p = sub.add_parser(name); p.set_defaults(fn=cmd_run)
+        p.add_argument("plan_hash")
+        p.add_argument("--batch-size", type=int, default=None, help="chunks per submission batch (default 50)")
+        p.add_argument("--max-batches", type=int, default=None,
+                       help="stop cleanly after N reconciled batches (drills)")
+    args = ap.parse_args()
+    return args.fn(args)
+
+if __name__ == "__main__":
+    sys.exit(main())

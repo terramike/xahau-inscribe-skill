@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+wallet*.json
+*.seed
+chunks/
+data/
+*.npz
+!examples/*.md
+
+release/
+
+# stage receipts are committed deliberately; drill binaries are not
+*.bin
+!examples/*.md
