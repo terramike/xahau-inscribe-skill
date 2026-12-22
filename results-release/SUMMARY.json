@@ -1,0 +1,44 @@
+{
+  "release": "xahau-inscribe 0.1.0 (Xahau edition) — mainnet self-inscription",
+  "date": "2026-12-21",
+  "network": "xahau-mainnet",
+  "network_id": 21337,
+  "account": "rMRAQq9hF5SizzQnTgf1TGHtCeppcZTX6i",
+  "probe": {
+    "tx_hash": "BCA969F224E5684FD55132BE0357B77C9C1B3EC40B3C3750C839490CC706DC9D",
+    "memo_bytes": 1015,
+    "fee_charged_drops": 3684,
+    "derived_drops_per_byte": 3.7,
+    "note": "first bid accepted; mainnet schedule == testnet schedule at max memo size"
+  },
+  "inscriptions": [
+    {
+      "file": "SKILL.md",
+      "bytes": 9970,
+      "plan_hash": "a37cafb95ab30963fa52b9d23f7a8fef1dabf36d07f37cd6a3d2ba6391e6fa50",
+      "inscription_id": "83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f180",
+      "chunks": 12,
+      "worst_case_drops": 56256,
+      "first_tx": "861A6906DC8ADACB9FE9B5CBAF79EB08FEDF66DB769D7E76A65C43181041B6EA",
+      "last_tx": "BE8F7A9D990A2B02E9A8A482C7DE2CBF43EF51D98FF0175815E40A52D3385F73",
+      "fetch": "byte-identical (sha256 verified against manifest)"
+    },
+    {
+      "file": "release/xahau-inscribe-0.1.0.tar.gz",
+      "bytes": 78550,
+      "plan_hash": "d0357800d164aee3c2a8efe7d6abeb382c9a21e47429aca75f3329309e707f26",
+      "inscription_id": "81aa03de517fc19084a92a3b40adf3fa701f2b6923f5d8bd56110f50d3fbe310:e84ce3f2 (full manifest hash in plan record)",
+      "chunks": 84,
+      "worst_case_drops": 415606,
+      "first_tx": "5E4CB8C42A351F2B9248F8B7CF6E7AC092EE178B72BCF1E160168E01A1340D23",
+      "last_tx": "7B435CDD66D244A8E6C2DC03CC73BF75317B3AD1613AFEE178452D307991BDEC",
+      "fetch": "byte-identical (sha256 verified against manifest)"
+    }
+  ],
+  "actual_fees": {
+    "combined_inscriptions_drops": 354243,
+    "method": "wallet balance delta on validated ledger (55.000000 -> 54.642073 XAH) minus the probe's 3684 drops; no other spends from this wallet on xahau-mainnet",
+    "combined_worst_case_drops": 471862,
+    "wallet_balance_after_xah": 54.642073
+  }
+}
