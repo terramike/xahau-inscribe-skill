@@ -57,14 +57,21 @@ on XRPL. A node's reported range is a node property, not a
 protocol guarantee — the tool still checks coverage before
 trusting a scan.
 
-## xahau-mainnet: unmeasured — the probe is the gate
+## xahau-mainnet: the probe was the gate — measured 2026-12-21
 
-Mainnet's fee schedule has **never been measured**. Until it is,
-this tool refuses to plan or execute any xahau-mainnet
-inscription — not as a policy preference but as a code path: the
-planner resolves the mainnet schedule only from a probe record
-(`~/.inscribe-xahau/probe-mainnet.json`), and there is no record
-until the probe runs.
+Mainnet's fee schedule was **unmeasured until release day**, and
+until it was, this tool refused to plan or execute any
+xahau-mainnet inscription — not as a policy preference but as a
+code path: the planner resolves the mainnet schedule only from a
+probe record (`~/.inscribe-xahau/probe-mainnet.json`), and there
+was no record until the probe ran. **It ran** (2026-12-21,
+approved plan `312d6147…`): tx
+`BCA969F224E5684FD55132BE0357B77C9C1B3EC40B3C3750C839490CC706DC9D`
+charged **3,684 drops** for the max-size memo — the first bid,
+accepted as-is. Derived schedule: **3.7 drops/byte**, intercept
+30 — the testnet schedule held on mainnet. The release
+inscriptions then ran under it (combined actual 354,243 drops
+vs a 471,862 worst case; `results-release/SUMMARY.json`).
 
 The probe (`inscribe-run probe-plan` → approve → `probe-run`) is
 itself a plan: one AccountSet carrying a max-size 1,015-byte

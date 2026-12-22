@@ -7,11 +7,13 @@ transaction at a time — every transaction carrying the network's
 NetworkID — and reassemble the file from transaction history
 alone, verified by hashes at every step.
 
-**Version:** 0.1.0 · **Status:** Stage A, 2026-12-21 — built and
-**testnet-proven** (receipts in `results-testnet/SUMMARY.json`);
-repo private. xahau-mainnet is locked twice over: a signed go-live
-is required, and the planner/executor refuse mainnet work until
-the fee **probe** record exists. No mainnet wallet exists yet.
+**Version:** 0.1.0 · **Status:** released 2026-12-21 —
+**testnet-proven** (receipts in `results-testnet/SUMMARY.json`)
+and **self-inscribed on xahau-mainnet** (receipts in
+`results-release/SUMMARY.json`): the signed go-live was installed
+under the maintainer's human-held policy key, the fee **probe**
+measured mainnet's schedule (3,684 drops at the 1,015-byte max),
+and both release plans ran and fetched back byte-identical.
 **Sibling:** [xrpl-inscribe](https://github.com/terramike/xrpl-inscribe-skill)
 (the XRPL edition; each works without the other)
 **Companion to:** XRPL Muse skill (core stays frozen — see below)
@@ -20,7 +22,8 @@ the fee **probe** record exists. No mainnet wallet exists yet.
 
 - `estimate` — tx count and total fees for a file on xahau-testnet,
   from the measured size-aware schedule. No network writes.
-  (Mainnet estimates are refused: unmeasured is unmeasured.)
+  (Mainnet estimates price from the probe record's measured
+  schedule; before the probe ran they were refused outright.)
 - `chunk` — slice a file into XMDL/2 chunk payloads + manifest, locally.
 - `fetch` — scan an account's history and rebuild the file. Requires
   a **trusted inscription identifier** (`--model-id` or

@@ -16,23 +16,71 @@ Two things make Xahau its own edition rather than a network flag:
 - **Fees are priced by size.** A memo transaction's clearing fee
   grows with the memo (measured on testnet: 366 drops at 100 bytes,
   3,511 at the 1,015-byte max — vs XRPL's flat 10–12). The fee
-  engine is size-aware first-class, and **xahau-mainnet's schedule
-  is unmeasured**: the tool refuses to plan or run mainnet work
-  until a one-transaction **probe** has measured the real fee.
-  Full story: [docs/FEES.md](docs/FEES.md).
+  engine is size-aware first-class, and the tool refused to plan
+  or run mainnet work until a one-transaction **probe** measured
+  the real mainnet fee. It has: on 2026-12-21 the probe's max-size
+  memo cleared on xahau-mainnet at **3,684 drops** (tx
+  `BCA969F2…`) — the testnet schedule, 3.7 drops/byte, held on
+  mainnet. Full story: [docs/FEES.md](docs/FEES.md).
 - **Full history from genesis.** The public mainnet node reports
   `complete_ledgers 1–27994664` — the history-depth caveat that
   memo inscription lives with elsewhere is much softer here.
 
-## Status — Stage A: built and testnet-proven (2026-12-21)
+## Status — released: v0.1.0, self-inscribed on xahau-mainnet (2026-12-21)
 
 | | Measured / verified |
 |---|---|
 | Usable payload per tx | 954 bytes (1,015 raw memo − 61-byte header) |
-| Testnet fee schedule | `ceil(30 + 3.6 × memo bytes)` drops — bisected live, see [docs/FEES.md](docs/FEES.md) |
-| Cost per MiB (testnet, base fees) | ≈ 4.1 XAH (1,100 chunks at the schedule's max-size price) |
-| Networks | xahau-testnet (live-proven) · xahau-mainnet (**locked**: signed go-live + probe record required) |
+| Fee schedule (both networks) | `ceil(30 + 3.6 × memo bytes)` drops — bisected live on testnet, confirmed on mainnet by the probe (3,684 drops at the 1,015-byte max) |
+| Cost per MiB (base fees) | ≈ 4.1 XAH (1,100 chunks at the schedule's max-size price) |
+| Networks | xahau-testnet (live-proven) · xahau-mainnet (**live**: signed go-live installed, probe record in place, self-inscription complete) |
 | Tests | 76 passing, incl. adversarial executor tests against a fake in-process node and the probe gate chain |
+
+### The self-inscription (mainnet receipts)
+
+This tool's first mainnet act was to inscribe itself, from the
+dedicated wallet
+[`rMRAQq9hF5SizzQnTgf1TGHtCeppcZTX6i`](https://explorer.xahau.network/rMRAQq9hF5SizzQnTgf1TGHtCeppcZTX6i)
+— the same account that holds the XRPL edition's inscriptions
+(Mike's ruling: one inscription wallet, both networks). Full
+receipts: [results-release/SUMMARY.json](results-release/SUMMARY.json).
+
+- **The probe** — one max-size (1,015-byte) memo AccountSet,
+  tx `BCA969F224E5684FD55132BE0357B77C9C1B3EC40B3C3750C839490CC706DC9D`,
+  charged **3,684 drops**; derived schedule **3.7 drops/byte**.
+  Mainnet planning opened on that measurement, not on a guess.
+- **SKILL.md** (9,970 bytes, 12 chunks) — inscription
+  `83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f1800da0323c8`,
+  worst case 56,256 drops, txs `861A6906…` → `BE8F7A9D…`.
+  Fetched back **byte-identical**.
+- **Release bundle** `xahau-inscribe-0.1.0.tar.gz` (78,550 bytes,
+  84 chunks) — inscription
+  `81aa03de517fc19084a92a3b40adf3fa701f2b6923f5d8bd56110f50d3fbe310:e84ce3f23047a7be74be344a3cfff179791edcdacb2596b3f51d241cd7bf2319`,
+  worst case 415,606 drops, txs `5E4CB8C4…` → `7B435CDD…`.
+  Fetched back **byte-identical**.
+- **Totals:** combined actual fees **354,243 drops** against a
+  471,862-drop combined worst case; wallet balance after
+  54.642073 XAH. Both plans were rehearsed end-to-end on testnet
+  (byte-identical) before the mainnet plans were approved.
+
+### The Genesis Reconstruction Card — a URIToken
+
+One token, held by the inscription account, carrying the
+instructions to rebuild this tool from the ledger alone:
+
+- **URITokenID:** `49018FEDA7A59A853650CF44CAE0226C9D55805D22A437F5F26020024A2E65EE`
+  · **Mint tx:** `5606E3426597695A14C0CA1AC17E68C8357D2B5A622CC872282B252927852C73`
+
+Why a URIToken and not an XLS-20 NFToken like the XRPL edition's
+card: `NFTokenMint` is **amendment-disabled on Xahau** — the
+attempt returned `temDISABLED`, was never applied, and charged
+nothing. The card was minted as a URIToken instead, Xahau's
+native unique-token primitive: same job, the network's own tool
+for it. Its QR rides the Pinata IPFS gateway, with fallback
+gateways named in the metadata (a lesson from the XRPL card's
+first field report). Full record: [nft/RECEIPT.md](nft/RECEIPT.md).
+
+### Testnet proof (Stage A, still on record)
 
 Live proof on xahau-testnet, from the dedicated wallet
 `rDT1P53SxdDZybg6D5rWH4ijpiXXLCdVcA` (faucet-funded; receipts in
@@ -49,11 +97,10 @@ Live proof on xahau-testnet, from the dedicated wallet
   total, fetched back **MATCH**.
 - Every transaction carries NetworkID **21338** (verified on-ledger).
 
-Mainnet has not been touched: no mainnet wallet exists, no probe
-has run. The finale — probe → testnet rehearsal → mainnet
-self-inscription → a Xahau Genesis Card — is staged in
-[docs/INTERVIEW.md](docs/INTERVIEW.md), each stage on its own
-authorization.
+The finale that followed — probe → testnet rehearsal → mainnet
+self-inscription → the Genesis Card — ran the same day, each
+stage on its own authorization; the rulings are in
+[docs/INTERVIEW.md](docs/INTERVIEW.md) and the receipts above.
 
 ## Quick start
 
@@ -78,9 +125,11 @@ python3 src/xahau_inscribe.py estimate file.bin          # testnet cost, size-aw
 python3 src/xahau_inscribe.py chunk file.bin chunks/     # slice it locally (XMDL/2)
 ```
 
-Mainnet, when its stage comes, adds two gates in front of the same
-flow: a signed go-live (`inscribe-run live`, human-held policy key)
-and the fee probe:
+Mainnet adds two gates in front of the same flow — both were
+passed at release (signed go-live installed under the maintainer's
+human-held policy key; the probe record is in the release
+receipts) — a signed go-live (`inscribe-run live`, human-held
+policy key) and the fee probe:
 
 ```bash
 bin/inscribe-run probe-plan        # build the probe plan (spends nothing)
@@ -140,6 +189,10 @@ demo: point the reader at the testnet wallet.
 - [SECURITY.md](SECURITY.md) — the model, wallet rules, threats
 - [results-testnet/SUMMARY.json](results-testnet/SUMMARY.json) —
   Stage A live receipts
+- [results-release/SUMMARY.json](results-release/SUMMARY.json) —
+  the mainnet self-inscription receipts (probe, both plans, fees)
+- [nft/RECEIPT.md](nft/RECEIPT.md) — the Genesis Reconstruction
+  Card (URIToken) mint record
 
 ## Family — related projects
 
@@ -157,3 +210,10 @@ demo: point the reader at the testnet wallet.
   QR codes instead of a ledger.
 - **[TrustLink](https://trust.terramike.com)** — the trust/identity
   rail from the same workshop.
+- **[Inscriptions feed](https://terramike.com/inscribe/)** —
+  every inscription from both editions, published as an
+  [RSS feed](https://terramike.com/inscribe/feed.xml) plus a
+  [JSON twin](https://terramike.com/inscribe/inscriptions.json):
+  the full map an agent needs to rebuild each file from the
+  ledger alone. This edition's two mainnet inscriptions are
+  entries in it.

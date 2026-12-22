@@ -13,9 +13,11 @@ This edition was built simple from the start (Mike's ruling after
 the XRPL lane's course correction): there is no hardened-edition
 detour here. What was carried over from the sibling is
 *correctness* machinery — the cumulative SpendLedger and the
-submission journal — plus the signed-policy layer below, present
-in the code as the mechanism that will authorize mainnet when its
-stage comes.
+submission journal — plus the signed-policy layer below, which
+authorized mainnet at release: the go-live was installed as a
+policy signed by the maintainer's human-held key
+(`mike-policy-1`, the same key as the XRPL edition's release);
+the private key exists only in the maintainer's custody.
 
 ## Mainnet's two locks
 
@@ -25,11 +27,13 @@ code paths, not conventions:
 1. **Signed go-live.** The network lock lives in a policy envelope
    that takes effect only with a valid Ed25519 signature from the
    human-held policy key (see below). An unsigned policy can never
-   authorize mainnet. *No policy key is installed in this edition's
-   state home yet, and no xahau-mainnet wallet exists* — as of
-   Stage A, mainnet cannot be authorized at all.
-2. **The probe record.** Mainnet's fee schedule is unmeasured.
-   The planner and the executor resolve it only from
+   authorize mainnet. *At release (2026-12-21) the signed go-live
+   was installed under `mike-policy-1` and the mainnet wallet —
+   the shared inscription account
+   `rMRAQq9hF5SizzQnTgf1TGHtCeppcZTX6i` — was funded by the
+   maintainer; both locks were passed on the record, in order.*
+2. **The probe record.** The planner and the executor resolve
+   mainnet's fee schedule only from
    `~/.inscribe-xahau/probe-mainnet.json`, written by the probe
    executor after a validated probe transaction. No record → the
    schedule does not exist → planning and execution refuse. Drill
