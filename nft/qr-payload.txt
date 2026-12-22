@@ -1,0 +1,14 @@
+XAHAU-INSCRIBE: RECONSTRUCTION CARD
+A tool for writing files onto the Xahau network is itself inscribed on that network. This card tells you how to rebuild it. No server, no permission - the ledger is the archive.
+ACCOUNT (Xahau mainnet): rMRAQq9hF5SizzQnTgf1TGHtCeppcZTX6i
+Query that account with the account_tx JSON-RPC method at https://xahau.network/ and scan its AccountSet transactions. Reading needs no NetworkID (writes on Xahau mainnet use NetworkID 21337). Chunks are memos with MemoType "M1" (it arrives hex-encoded as 4D31).
+Each MemoData = 61-byte header + data:
+bytes 0-3 "XMDL" | byte 4 version (2) | bytes 5-8 chunk number (big-endian) | bytes 9-12 total chunks | bytes 13-28 model id (the first 16 bytes of the file's SHA-256) | bytes 29-60 SHA-256 of this chunk's data | bytes 61+ data (up to 954 bytes).
+Chunk 0's data is a JSON manifest: its "filename" field names the file; it also carries the file size and the full-file SHA-256. The file itself is chunks 1..N-1 - chunk 0 is only the manifest.
+TO REBUILD: take one inscription (the manifest names it), collect its chunks, sort by chunk number, strip the 61-byte headers, concatenate the data of chunks 1..N-1, and verify the SHA-256 matches the manifest.
+INSCRIPTION 1 - SKILL.md (the instructions):
+83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f1800da0323c8
+INSCRIPTION 2 - FULL SOURCE (.tar.gz, the tool itself):
+81aa03de517fc19084a92a3b40adf3fa701f2b6923f5d8bd56110f50d3fbe310:e84ce3f23047a7be74be344a3cfff179791edcdacb2596b3f51d241cd7bf2319
+Easiest path: rebuild inscription 2, unpack it, and use its fetch command for everything else. Or do it by hand from any full-history Xahau node.
+This file also lives on IPFS. If one gateway refuses you (rate limits happen), try another: https://turquoise-negative-mole-360.mypinata.cloud/ipfs/<CID>, https://ipfs.io/ipfs/<CID>, https://dweb.link/ipfs/<CID> - the CID is in this NFT's metadata.
