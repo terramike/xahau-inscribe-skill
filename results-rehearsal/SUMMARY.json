@@ -1,0 +1,43 @@
+{
+  "release": "xahau-inscribe 0.1.0 (Xahau edition, Stage B rehearsal)",
+  "date": "2026-12-21",
+  "network": "xahau-testnet",
+  "account": "rDT1P53SxdDZybg6D5rWH4ijpiXXLCdVcA",
+  "batch_size": 8,
+  "bundle": {
+    "file": "release/xahau-inscribe-0.1.0.tar.gz",
+    "bytes": 78550,
+    "sha256": "81aa03de517fc19084a92a3b40adf3fa701f2b6923f5d8bd56110f50d3fbe310",
+    "build": "tools/build-release-bundle.sh — git ls-files only (25 files); release/ gitignored, no recursive self-archive",
+    "files_in_archive": 25
+  },
+  "inscriptions": [
+    {
+      "file": "SKILL.md",
+      "bytes": 9970,
+      "plan_hash": "5864a55381f439576c941618b98f9306b6a1c0980fecbfa34b69a91220b540fb",
+      "inscription_id": "83dbcff5531414cf1e8505e7106b15c7f32a433c513fd4069301239d9782c078:7e4499e6ca63b562f40a1a6ff9a75177a2064578d3c75b68614f1800da0323c8",
+      "chunks": 12,
+      "worst_case_total_drops": 56090,
+      "actual_fees_drops": 39885,
+      "first_tx": "A0F4E6E0823852219504D0337C319E0988E52B3CD7430A3F12848DF18F5B374E",
+      "last_tx": "1EC8A5DEBA45736A32FC050E0D98C11D852B31E7A0D46C4929BE037BB719589D",
+      "fetch_verify": "byte-identical from xahau-testnet (sha256 verified against manifest)"
+    },
+    {
+      "file": "release/xahau-inscribe-0.1.0.tar.gz",
+      "bytes": 78550,
+      "plan_hash": "fc2062bc482100dfeee606457cb713369941475debb2064c09e051e7036fdeb9",
+      "inscription_id": "81aa03de517fc19084a92a3b40adf3fa701f2b6923f5d8bd56110f50d3fbe310:e84ce3f23047a7be74be344a3cfff179791edcdacb2596b3f51d241cd7bf2319",
+      "chunks": 84,
+      "worst_case_total_drops": 415456,
+      "actual_fees_drops": 311396,
+      "fee_bumps": "chunks 27-31 were fee-bump replaced once each (30s grace, then replacement at the 5000-drop cap); the 5 superseded submissions never validated and charged 0",
+      "first_tx": "512CC631439073C424E355240D4D316566D07FFD3E2E4B4B3DC4953A42B7D643",
+      "last_tx": "8CCD020D1197559396ED667094381A789764A27943F55F5651942B72496BA3CD",
+      "fetch_verify": "byte-identical from xahau-testnet (sha256 verified against manifest)"
+    }
+  ],
+  "fees_actual_total_drops": 351281,
+  "note": "Rehearsal of the exact release plans on xahau-testnet, approved + run under the rehearsal authorization. Mainnet plans for the same files were created afterwards (planning only) and are listed in the release ceremony record — not approved, not run."
+}
