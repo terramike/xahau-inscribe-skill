@@ -51,7 +51,10 @@ transactions back. Xahau mainnet's public node currently reports
 full history from genesis — a node property, not a protocol
 guarantee — so verify coverage before trusting a scan (the tool
 does), and publish the manifest hash off-ledger as a trust
-anchor.
+anchor. What permanent history costs the people who keep
+it — and the rules this tool follows because of it — is in
+the [FAQ](FAQ) ("Doesn't this spam the ledger?") and the
+README's Ledger citizenship section.
 
 ## Links
 

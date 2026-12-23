@@ -46,6 +46,32 @@ better transport; for multi-chunk files, XMDL memos are the
 portable format. A head-to-head evaluation is a roadmap item
 in the sibling repo.
 
+## Doesn't this spam the ledger / weigh down history?
+
+It writes into history, and history is permanent — so the
+question is fair. Validators don't store history: a normal
+server keeps only recent ledgers and validates from current
+state. The weight lands on **full-history operators**, who
+keep every transaction ever made, forever, replicated across
+each of them. (On XRPL that store is ~44 TB growing
+~400–500 GB a month; Xahau's history is younger, but kept
+the same way.)
+
+This edition's own footprint is 96 transactions and ~88 KB.
+Small, not free. Where Xahau helps: its fees are
+**size-aware** — measured on mainnet at ~3.7 drops per memo
+byte (the fee probe paid 3,684 drops for a max-size memo) —
+so this edition pays roughly in proportion to the history it
+writes. At ~1,100 transactions per MiB, bulk inscription at
+mass scale would still be a real load on any network — so
+this tool is for artifacts worth permanence, submitted in
+small paced batches, and anything large belongs behind a
+hash on-ledger with the content on IPFS or ordinary storage.
+The full statement is the README's **Ledger citizenship**
+section. (This entry was added 2026-12-22, after a veteran
+XRP developer raised the concern directly — a fair point,
+taken seriously.)
+
 ## Which networks work?
 
 - **Xahau testnet** — fully proven: full cycles, interrupt/
